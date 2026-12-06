@@ -82,7 +82,7 @@ export function ExportScreen() {
               </p>
               <div className="flex gap-2">
                 <div className="flex-1 bg-white/5 rounded-lg px-4 py-2.5 text-sm font-mono text-muted-foreground border border-white/5">
-                  https://morphic.studio/share/x7k2m9...
+                  https://creative-studio.vercel.app/share/x7k2m9...
                 </div>
                 <Button
                   variant="outline"
