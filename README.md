@@ -1,11 +1,22 @@
+# Creative Studio
 
-  # Morphic Studio MVP Interface Design
+A motion graphics creative studio in the browser. Generate, animate and edit motion graphics in one place, then export and share.
 
-  This is a code bundle for Morphic Studio MVP Interface Design. The original project is available at https://www.figma.com/design/bibxXDMsTMXO6DmuijDgjw/Morphic-Studio-MVP-Interface-Design.
+## What's inside
 
-  ## Running the code
+- **Dashboard**: your projects in one place
+- **Quick Create**: start from a prompt or a template and set the look in one panel
+- **Script editor**: write the script and shape it into scenes
+- **Video editor**: arrange scenes, layers and motion on a timeline
+- **Export**: render the result and get a share link
 
-  Run `npm i` to install the dependencies.
+## Run it locally
 
-  Run `npm run dev` to start the development server.
-  
+```bash
+npm i
+npm run dev
+```
+
+Built with Vite, React and Tailwind CSS.
+
+Designed and built by [Keshaw Singh](https://www.keshawsingh.com).
