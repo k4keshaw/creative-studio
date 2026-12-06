@@ -1,3 +1,215 @@
-@import './fonts.css';
-@import './tailwind.css';
-@import './theme.css';
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-ink: #0a0a0a;
+  --color-ink-2: #2b2b2b;
+  --color-muted: #6b6b6b;
+  --color-faint: #9a9a9a;
+  --color-line: #ebebeb;
+  --color-line-2: #dedede;
+  --color-soft: #f6f6f6;
+  --color-soft-2: #efefef;
+  --color-canvas: #fbfbfb;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.006em;
+}
+
+::selection {
+  background: #c9d6ff;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #d6d6d6 transparent;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full text-sm font-medium transition-all select-none whitespace-nowrap h-9 px-4 disabled:opacity-40 disabled:pointer-events-none;
+  }
+  .btn-primary {
+    @apply bg-ink text-white hover:bg-ink-2 active:scale-[0.98];
+  }
+  .btn-outline {
+    @apply bg-white border border-line-2 text-ink hover:bg-soft;
+  }
+  .btn-ghost {
+    @apply text-ink-2 hover:bg-soft;
+  }
+  .btn-danger {
+    @apply bg-red-600 text-white hover:bg-red-700;
+  }
+  .btn-icon {
+    @apply inline-flex items-center justify-center rounded-full h-8 w-8 text-ink-2 hover:bg-soft transition-colors disabled:opacity-30 disabled:pointer-events-none;
+  }
+  .card {
+    @apply bg-white border border-line rounded-2xl;
+  }
+  .input {
+    @apply w-full h-10 rounded-xl bg-white border border-line-2 px-3 text-sm outline-none transition-colors placeholder:text-faint focus:border-ink/40 focus:ring-4 focus:ring-ink/5;
+  }
+  .textarea {
+    @apply w-full rounded-xl bg-white border border-line-2 px-3 py-2.5 text-sm outline-none transition-colors placeholder:text-faint focus:border-ink/40 focus:ring-4 focus:ring-ink/5 resize-none leading-relaxed;
+  }
+  .label {
+    @apply block text-xs font-medium text-muted mb-1.5;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-line-2 bg-white text-xs font-medium text-ink-2 hover:bg-soft transition-colors;
+  }
+  .seg {
+    @apply inline-flex p-0.5 rounded-full bg-soft-2 border border-line;
+  }
+  .seg > button {
+    @apply h-7 px-3 rounded-full text-xs font-medium text-muted transition-all;
+  }
+  .seg > button[data-on="true"] {
+    @apply bg-white text-ink shadow-sm;
+  }
+  .kbd {
+    @apply inline-flex items-center rounded-md border border-line-2 bg-white px-1.5 text-[10px] font-medium text-muted;
+  }
+}
+
+/* The gradient orb: a soft, slowly turning sphere. */
+.orb {
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0, rgba(255, 255, 255, 0) 38%),
+    conic-gradient(from 210deg, #7aa7ff, #c79bff, #ffb38a, #ffd7a1, #7cc8ff, #7aa7ff);
+  box-shadow:
+    inset -6px -8px 18px rgba(80, 60, 160, 0.18),
+    0 8px 24px -8px rgba(120, 100, 255, 0.35);
+  animation: orb-turn 14s linear infinite;
+}
+.orb-sunset {
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0, rgba(255, 255, 255, 0) 38%),
+    conic-gradient(from 90deg, #ff9a76, #ffcf6e, #ff7eb6, #ffb38a, #ff9a76);
+}
+.orb-mint {
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0, rgba(255, 255, 255, 0) 38%),
+    conic-gradient(from 30deg, #5fe0b7, #7cc8ff, #d6f58a, #5fe0b7);
+}
+@keyframes orb-turn {
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+
+/* Page mesh behind hero areas. */
+.mesh {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mesh i {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.55;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.mesh i:nth-child(1) {
+  width: 46%;
+  height: 70%;
+  left: -6%;
+  top: -20%;
+  background: #a9c3ff;
+}
+.mesh i:nth-child(2) {
+  width: 40%;
+  height: 65%;
+  right: -4%;
+  top: -10%;
+  background: #e2c2ff;
+  animation-delay: -6s;
+}
+.mesh i:nth-child(3) {
+  width: 38%;
+  height: 60%;
+  left: 34%;
+  bottom: -40%;
+  background: #ffd0b0;
+  animation-delay: -12s;
+}
+@keyframes drift {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(4%, 6%) scale(1.08);
+  }
+}
+
+.reduce-motion .orb,
+.reduce-motion .mesh i {
+  animation: none;
+}
+
+/* Range input */
+input[type="range"].range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, var(--color-ink) var(--fill, 50%), var(--color-line-2) var(--fill, 50%));
+  outline: none;
+}
+input[type="range"].range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: white;
+  border: 1px solid #cfcfcf;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+}
+input[type="range"].range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: white;
+  border: 1px solid #cfcfcf;
+  cursor: pointer;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pop-in {
+  animation: pop-in 0.18s ease-out;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.fade-in {
+  animation: fade-in 0.15s ease-out;
+}

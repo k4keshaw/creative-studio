@@ -1,215 +1,119 @@
-import { User, CreditCard, Bell, Palette, Database, Shield } from "lucide-react";
-import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
-import { Label } from "../components/ui/label";
-import { Switch } from "../components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
+import { useRef, useState } from "react";
+import { Download, Upload, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { actions, getState, useStore } from "../lib/store";
+import { Field, Modal, PaletteSwatches, Segmented, Toggle } from "../components/ui";
+import { ASPECTS } from "../components/NewProject";
+import type { Project } from "../lib/types";
+import { download, formatBytes } from "../lib/util";
 
-export function Settings() {
+export function SettingsScreen() {
+  const settings = useStore((s) => s.settings);
+  const projects = useStore((s) => s.projects);
+  const exportsCount = useStore((s) => s.exports.length);
+  const [confirm, setConfirm] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const used = new Blob([localStorage.getItem("creative-studio.v1") ?? ""]).size;
+
+  const backup = () => {
+    const blob = new Blob([JSON.stringify({ app: "creative-studio", version: 1, projects: getState().projects }, null, 2)], { type: "application/json" });
+    download(blob, `creative-studio-backup-${new Date().toISOString().slice(0, 10)}.json`);
+  };
+
+  const restore = async (f: File | undefined) => {
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text()) as { projects?: Project[] };
+      const list = (data.projects ?? []).filter((p) => p && Array.isArray(p.scenes));
+      if (!list.length) throw new Error("No projects in that file");
+      list.reverse().forEach((p) => actions.importProject(p));
+      toast.success(`Imported ${list.length} project${list.length > 1 ? "s" : ""}`);
+    } catch (e) {
+      toast.error("Couldn't import", { description: (e as Error).message });
+    } finally {
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
+
   return (
-    <div className="h-full overflow-auto">
-      <div className="p-8 max-w-5xl mx-auto space-y-8">
-        {/* Header */}
+    <div className="max-w-2xl mx-auto px-5 py-8 space-y-5">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
+        <p className="text-sm text-muted mt-1">Saved in this browser.</p>
+      </div>
+
+      <section className="card p-5 space-y-5">
+        <h2 className="text-sm font-semibold">You</h2>
+        <Field label="Display name" hint="Used in the home greeting">
+          <input className="input" value={settings.displayName} placeholder="Your name" onChange={(e) => actions.updateSettings({ displayName: e.target.value })} />
+        </Field>
+      </section>
+
+      <section className="card p-5 space-y-5">
+        <h2 className="text-sm font-semibold">New projects</h2>
+        <Field label="Default format">
+          <Segmented value={settings.defaultAspect} options={ASPECTS} onChange={(v) => actions.updateSettings({ defaultAspect: v })} />
+        </Field>
+        <Field label="Default palette">
+          <PaletteSwatches value={settings.defaultPalette} onChange={(v) => actions.updateSettings({ defaultPalette: v ?? "auto" })} allowAuto size={28} />
+        </Field>
+      </section>
+
+      <section className="card p-5">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-sm font-semibold">Reduce motion</h2>
+            <p className="text-xs text-muted mt-0.5">Stops background orbs and looping previews. Your videos still animate.</p>
+          </div>
+          <Toggle on={settings.reduceMotion} onChange={(v) => actions.updateSettings({ reduceMotion: v })} label="Reduce motion" />
+        </div>
+      </section>
+
+      <section className="card p-5 space-y-4">
         <div>
-          <h1 className="text-3xl font-bold mb-1">Settings</h1>
-          <p className="text-sm text-muted-foreground">
-            Manage your account and preferences
+          <h2 className="text-sm font-semibold">Data</h2>
+          <p className="text-xs text-muted mt-0.5">
+            {projects.length} projects · {exportsCount} exports logged · {formatBytes(used)} used
           </p>
         </div>
+        <div className="flex flex-wrap gap-2">
+          <button className="btn btn-outline" onClick={backup}>
+            <Download className="w-4 h-4" /> Back up projects
+          </button>
+          <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => restore(e.target.files?.[0])} />
+          <button className="btn btn-outline" onClick={() => fileRef.current?.click()}>
+            <Upload className="w-4 h-4" /> Import backup
+          </button>
+          <button className="btn btn-ghost text-red-600 hover:bg-red-50" onClick={() => setConfirm(true)}>
+            <Trash2 className="w-4 h-4" /> Reset everything
+          </button>
+        </div>
+      </section>
 
-        <Tabs defaultValue="account" className="space-y-6">
-          <TabsList className="bg-white/5 border border-white/5">
-            <TabsTrigger value="account">Account</TabsTrigger>
-            <TabsTrigger value="billing">Billing</TabsTrigger>
-            <TabsTrigger value="notifications">Notifications</TabsTrigger>
-            <TabsTrigger value="preferences">Preferences</TabsTrigger>
-          </TabsList>
-
-          {/* Account Settings */}
-          <TabsContent value="account" className="space-y-6">
-            <div className="bg-white/5 rounded-lg p-6 border border-white/5 space-y-6">
-              <div className="flex items-center gap-3 pb-4 border-b border-white/5">
-                <User className="w-5 h-5 text-gray-400" />
-                <h2 className="font-bold">Profile Information</h2>
-              </div>
-
-              <div className="grid gap-4">
-                <div className="grid gap-2">
-                  <Label className="text-xs">Full Name</Label>
-                  <Input id="name" defaultValue="Alex Morgan" className="bg-white/5 border-white/5" />
-                </div>
-                <div className="grid gap-2">
-                  <Label className="text-xs">Email</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    defaultValue="alex.morgan@example.com"
-                    className="bg-white/5 border-white/5"
-                  />
-                </div>
-                <div className="grid gap-2">
-                  <Label className="text-xs">Username</Label>
-                  <Input id="username" defaultValue="@alexmorgan" className="bg-white/5 border-white/5" />
-                </div>
-              </div>
-
-              <div className="flex gap-3 pt-4">
-                <Button className="bg-white text-black hover:bg-gray-200">
-                  Save Changes
-                </Button>
-                <Button variant="outline">Cancel</Button>
-              </div>
-            </div>
-          </TabsContent>
-
-          {/* Billing Settings */}
-          <TabsContent value="billing" className="space-y-6">
-            <div className="bg-white/5 rounded-lg p-6 border border-white/5 space-y-6">
-              <div className="flex items-center gap-3 pb-4 border-b border-white/5">
-                <CreditCard className="w-5 h-5 text-gray-400" />
-                <h2 className="font-bold">Subscription & Credits</h2>
-              </div>
-
-              <div className="space-y-4">
-                <div className="bg-white/5 rounded-lg p-4 border border-white/5">
-                  <div className="flex items-center justify-between mb-3">
-                    <div>
-                      <h3 className="font-semibold">Pro Plan</h3>
-                      <p className="text-sm text-muted-foreground">Unlimited AI generations</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-2xl font-bold">$49</p>
-                      <p className="text-xs text-muted-foreground">per month</p>
-                    </div>
-                  </div>
-                  <Button variant="outline" size="sm" className="w-full">
-                    Manage Subscription
-                  </Button>
-                </div>
-
-                <div className="bg-white/5 rounded-lg p-4 border border-white/5">
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="font-semibold">AI Credits</h3>
-                    <span className="text-2xl font-bold text-white">2,450</span>
-                  </div>
-                  <div className="h-2 bg-white/5 rounded-full overflow-hidden mb-3">
-                    <div className="h-full w-3/4 bg-white/30 rounded-full" />
-                  </div>
-                  <Button size="sm" className="w-full bg-white text-black hover:bg-gray-200">Purchase More Credits</Button>
-                </div>
-              </div>
-            </div>
-          </TabsContent>
-
-          {/* Notifications Settings */}
-          <TabsContent value="notifications" className="space-y-6">
-            <div className="bg-white/5 rounded-lg p-6 border border-white/5 space-y-6">
-              <div className="flex items-center gap-3 pb-4 border-b border-white/5">
-                <Bell className="w-5 h-5 text-gray-400" />
-                <h2 className="font-bold">Notification Preferences</h2>
-              </div>
-
-              <div className="space-y-3">
-                {[
-                  {
-                    title: "Generation Complete",
-                    description: "Notify when AI generation finishes",
-                    defaultChecked: true,
-                  },
-                  {
-                    title: "Export Ready",
-                    description: "Notify when video export is complete",
-                    defaultChecked: true,
-                  },
-                  {
-                    title: "Project Updates",
-                    description: "Receive updates about your projects",
-                    defaultChecked: false,
-                  },
-                  {
-                    title: "Marketing Emails",
-                    description: "Receive tips and product updates",
-                    defaultChecked: false,
-                  },
-                ].map((item) => (
-                  <div
-                    key={item.title}
-                    className="flex items-center justify-between p-4 rounded-lg bg-white/5 border border-white/5"
-                  >
-                    <div className="flex-1">
-                      <p className="font-medium text-sm mb-0.5">{item.title}</p>
-                      <p className="text-xs text-muted-foreground">{item.description}</p>
-                    </div>
-                    <Switch defaultChecked={item.defaultChecked} />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </TabsContent>
-
-          {/* Preferences Settings */}
-          <TabsContent value="preferences" className="space-y-6">
-            <div className="bg-white/5 rounded-lg p-6 border border-white/5 space-y-6">
-              <div className="flex items-center gap-3 pb-4 border-b border-white/5">
-                <Palette className="w-5 h-5 text-gray-400" />
-                <h2 className="font-bold">Application Preferences</h2>
-              </div>
-
-              <div className="space-y-3">
-                <div className="flex items-center justify-between p-4 rounded-lg bg-white/5 border border-white/5">
-                  <div className="flex-1">
-                    <p className="font-medium text-sm mb-0.5">Auto-save Projects</p>
-                    <p className="text-xs text-muted-foreground">
-                      Automatically save changes every 30 seconds
-                    </p>
-                  </div>
-                  <Switch defaultChecked />
-                </div>
-
-                <div className="flex items-center justify-between p-4 rounded-lg bg-white/5 border border-white/5">
-                  <div className="flex-1">
-                    <p className="font-medium text-sm mb-0.5">High Quality Previews</p>
-                    <p className="text-xs text-muted-foreground">
-                      Use full resolution for video previews
-                    </p>
-                  </div>
-                  <Switch defaultChecked />
-                </div>
-
-                <div className="flex items-center justify-between p-4 rounded-lg bg-white/5 border border-white/5">
-                  <div className="flex-1">
-                    <p className="font-medium text-sm mb-0.5">Keyboard Shortcuts</p>
-                    <p className="text-xs text-muted-foreground">
-                      Enable keyboard shortcuts for faster editing
-                    </p>
-                  </div>
-                  <Switch defaultChecked />
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white/5 rounded-lg p-6 border border-white/5 space-y-4">
-              <div className="flex items-center gap-3 pb-4 border-b border-white/5">
-                <Database className="w-5 h-5 text-gray-400" />
-                <h2 className="font-bold">Data & Storage</h2>
-              </div>
-
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Storage Used</span>
-                  <span className="font-semibold">2.4 GB / 10 GB</span>
-                </div>
-                <div className="h-2 bg-white/5 rounded-full overflow-hidden">
-                  <div className="h-full w-1/4 bg-white/30 rounded-full" />
-                </div>
-                <Button variant="outline" size="sm" className="w-full mt-4">
-                  Manage Storage
-                </Button>
-              </div>
-            </div>
-          </TabsContent>
-        </Tabs>
-      </div>
+      <Modal
+        open={confirm}
+        onClose={() => setConfirm(false)}
+        title="Reset everything?"
+        footer={
+          <>
+            <button className="btn btn-ghost" onClick={() => setConfirm(false)}>
+              Cancel
+            </button>
+            <button
+              className="btn btn-danger"
+              onClick={() => {
+                actions.resetAll();
+                setConfirm(false);
+                toast.success("Reset to the sample projects");
+              }}
+            >
+              Delete my projects
+            </button>
+          </>
+        }
+      >
+        <p className="text-sm text-muted">This deletes all {projects.length} projects and settings in this browser and brings back the samples. It can't be undone. Back up first if you want to keep them.</p>
+      </Modal>
     </div>
   );
 }
