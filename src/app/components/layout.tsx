@@ -19,7 +19,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "./ui/tooltip";
-import logo from "figma:asset/bef62a5c6adfaf9bb022e4dac91c5eb3bf5c28fd.png";
+
 import { useState } from "react";
 import { CreationModeModal } from "./creation-mode-modal";
 
@@ -51,7 +51,7 @@ export function Layout() {
         {/* Top Header */}
         <header className="h-14 border-b border-white/5 bg-[#1a1a1a] flex items-center justify-between px-5 gap-4">
           <div className="flex items-center gap-3 flex-shrink-0">
-            <img src={logo} alt="Morphic Studio" className="h-7" />
+            <span className="text-base font-semibold tracking-tight text-white">Creative Studio</span>
           </div>
 
           {/* Search Bar */}
