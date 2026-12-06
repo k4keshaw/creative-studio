@@ -95,7 +95,7 @@ export function QuickCreateProperties({ imageId, onClose }: QuickCreatePropertie
                 <div className="text-xs text-gray-500 mb-1">{prop.label}</div>
                 {prop.expanded ? (
                   <div className="text-sm text-gray-300 bg-white/5 border border-white/10 rounded px-3 py-2">
-                    Morphic enables you to generate, animate, and edit effortlessly using breakthrough visual storytelling.
+                    Creative Studio lets you generate, animate and edit motion graphics in one place.
                   </div>
                 ) : (
                   <div className="text-sm text-white">{prop.value}</div>
